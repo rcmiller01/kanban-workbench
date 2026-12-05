@@ -1,0 +1,50 @@
+name: Workbench checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HERMES_REV: 4ca1d3b7596d75d325c14b031b00f17092dfce23
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify checkout
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Set up isolated Hermes environment
+        shell: bash
+        run: |
+          hermes_dir="$(mktemp -d)"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://codeload.github.com/NousResearch/hermes-agent/tar.gz/$HERMES_REV" \
+            | tar -xz --strip-components=1 -C "$hermes_dir"
+          python3 -m pip install --target "$hermes_dir/bootstrap" 'uv==0.13.13'
+          "$hermes_dir/bootstrap/bin/uv" sync --project "$hermes_dir" --locked \
+            --python 3.14 --extra web --group dev
+          echo "$hermes_dir/.venv/bin" >> "$GITHUB_PATH"
+          echo "PYTHONPATH=$hermes_dir" >> "$GITHUB_ENV"
+          echo "HERMES_HOME=$(mktemp -d)" >> "$GITHUB_ENV"
+      - name: Fork checks
+        run: python -B test_fork.py
+      - name: Audit checks
+        run: python -B test_audit.py
+      - name: Attention checks
+        run: python -B test_attention.py
+      - name: Respawn checks
+        run: python -B -m pytest -p no:cacheprovider -q test_dev_respawn.py
+      - name: Desktop and dashboard syntax
+        run: |
+          node --check kanban-workbench/desktop/plugin.js
+          node --check kanban-workbench/dashboard/dist/index.js
