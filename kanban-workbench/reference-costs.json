@@ -1,0 +1,126 @@
+{
+  "model": "gpt-6.2-astra",
+  "basis": "20 Quick10 team tasks; no task identifiers or test data; duplicate dispatcher spend excluded",
+  "items": [
+    {
+      "orchestrator": 0.011392,
+      "planner": 0.023112,
+      "reviewer": 0.078448,
+      "team": 0.112952
+    },
+    {
+      "orchestrator": 0.015608,
+      "planner": 0.032432,
+      "reviewer": 0.117288,
+      "team": 0.165328
+    },
+    {
+      "orchestrator": 0.020536,
+      "planner": 0.033048,
+      "reviewer": 0.070788,
+      "team": 0.12437200000000001
+    },
+    {
+      "orchestrator": 0.013992,
+      "planner": 0.029488,
+      "reviewer": 0.011144,
+      "team": 0.054624
+    },
+    {
+      "orchestrator": 0.01896,
+      "planner": 0.033632,
+      "reviewer": 0.014576,
+      "team": 0.067168
+    },
+    {
+      "orchestrator": 0.013288,
+      "planner": 0.023944,
+      "reviewer": 0.00848,
+      "team": 0.045712
+    },
+    {
+      "orchestrator": 0.009856,
+      "planner": 0.01804,
+      "reviewer": 0.042988,
+      "team": 0.070884
+    },
+    {
+      "orchestrator": 0.011992,
+      "planner": 0.022248,
+      "reviewer": 0.047658,
+      "team": 0.081898
+    },
+    {
+      "orchestrator": 0.011896,
+      "planner": 0.026,
+      "reviewer": 0.051434,
+      "team": 0.08932999999999999
+    },
+    {
+      "orchestrator": 0.009792,
+      "planner": 0.01776,
+      "reviewer": 0.090748,
+      "team": 0.1183
+    },
+    {
+      "orchestrator": 0.007848,
+      "planner": 0.015344,
+      "reviewer": 0.058554,
+      "team": 0.081746
+    },
+    {
+      "orchestrator": 0.023032,
+      "planner": 0.034364,
+      "reviewer": 0.135918,
+      "team": 0.193314
+    },
+    {
+      "orchestrator": 0.021008,
+      "planner": 0.03556,
+      "reviewer": 0.016136,
+      "team": 0.072704
+    },
+    {
+      "orchestrator": 0.013096,
+      "planner": 0.021024,
+      "reviewer": 0.032954,
+      "team": 0.067074
+    },
+    {
+      "orchestrator": 0.011,
+      "planner": 0.01912,
+      "reviewer": 0.073128,
+      "team": 0.103248
+    },
+    {
+      "orchestrator": 0.021044,
+      "planner": 0.029694,
+      "reviewer": 0.089728,
+      "team": 0.140466
+    },
+    {
+      "orchestrator": 0.014752,
+      "planner": 0.02676,
+      "reviewer": 0.192418,
+      "team": 0.23393
+    },
+    {
+      "orchestrator": 0.019616,
+      "planner": 0.039144,
+      "reviewer": 0.007408,
+      "team": 0.066168
+    },
+    {
+      "orchestrator": 0.01852,
+      "planner": 0.038488,
+      "reviewer": 0.007272,
+      "team": 0.06428
+    },
+    {
+      "orchestrator": 0.009056,
+      "planner": 0.017128,
+      "reviewer": 0.015568,
+      "team": 0.041752
+    }
+  ]
+}

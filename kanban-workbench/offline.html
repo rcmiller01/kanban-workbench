@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hermes board snapshot</title>
+<style>
+:root{color-scheme:light dark;font:16px system-ui}main{max-width:70rem;margin:3rem auto;padding:0 1rem}
+table{border-collapse:collapse;width:100%;margin-top:1rem}th,td{text-align:left;padding:.6rem;border-bottom:1px solid #8886}
+label{display:block;margin:1rem 0}input{margin-left:.5rem}caption{text-align:left;margin:.6rem 0}
+</style>
+<main><h1>Hermes board snapshot</h1><label>Open board JSON <input id="file" type="file" accept=".json,application/json"></label>
+<p role="status" id="status"></p><label>Filter cards <input id="filter" type="search"></label>
+<table><caption id="count"></caption><thead><tr><th>Card</th><th>Title</th><th>Worker</th><th>Status</th></tr></thead><tbody></tbody></table></main>
+<script>
+"use strict";
+let cards=[];
+const find=id=>document.getElementById(id);
+function draw(){
+  const fragment=document.createDocumentFragment(),query=find("filter").value.toLowerCase();
+  let count=0;
+  for(const card of cards){
+    const values=[card.id,card.title,card.assignee||"Unassigned",card.status];
+    if (!values.join(" ").toLowerCase().includes(query)) continue;
+    const row=document.createElement("tr");
+    for(const value of values){const cell=document.createElement("td");cell.textContent=value;row.append(cell);}
+    fragment.append(row);count++;
+  }
+  document.querySelector("tbody").replaceChildren(fragment);
+  find("count").textContent=count+" cards";
+}
+let generation=0;
+find("file").onchange=async event=>{
+  const serial=++generation,file=event.target.files[0];if(!file)return;
+  try{
+    const snapshot=JSON.parse(await file.text());if(serial!==generation)return;
+    if(snapshot.schema!==1 || !Array.isArray(snapshot.cards)||!Number.isFinite(Date.parse(snapshot.as_of)) ||
+       snapshot.cards.some(c=>!c||typeof c.id!=="string"||typeof c.title!=="string"||typeof c.status!=="string"))
+      throw Error("Invalid snapshot");
+    cards=snapshot.cards;find("status").textContent="Snapshot taken "+new Date(snapshot.as_of).toLocaleString();
+  }catch{if(serial!==generation)return;cards=[];find("status").textContent="Choose a Workbench board snapshot.";}
+  draw();
+};
+find("filter").oninput=draw;
+</script></html>

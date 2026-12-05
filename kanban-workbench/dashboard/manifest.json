@@ -1,0 +1,14 @@
+{
+  "name": "kanban-workbench",
+  "label": "Kanban Workbench",
+  "description": "Kanban with quota forecasts and read-only Git and Forgejo evidence",
+  "icon": "Package",
+  "version": "0.4.2",
+  "tab": {
+    "path": "/kanban-workbench",
+    "position": "after:skills"
+  },
+  "entry": "dist/index.js",
+  "css": "dist/style.css",
+  "api": "plugin_api.py"
+}

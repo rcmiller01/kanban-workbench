@@ -1,0 +1,9 @@
+name: kanban-workbench
+version: 0.4.2
+description: Kanban dashboard fork with budget previews, completed-job calibration and read-only Git and Forgejo evidence.
+license: MIT
+provides_hooks:
+  - kanban_task_blocked
+  - on_kanban_dispatch_tick
+  - pre_tool_call
+  - pre_llm_call
