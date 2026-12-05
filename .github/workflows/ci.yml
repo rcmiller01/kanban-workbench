@@ -42,8 +42,8 @@ jobs:
         run: python -B test_audit.py
       - name: Attention checks
         run: python -B test_attention.py
-      - name: Respawn checks
-        run: python -B -m pytest -p no:cacheprovider -q test_dev_respawn.py
+      - name: Respawn and review handoff checks
+        run: python -B -m pytest -p no:cacheprovider -q test_dev_respawn.py test_handoff.py
       - name: Desktop and dashboard syntax
         run: |
           node --check kanban-workbench/desktop/plugin.js

@@ -47,6 +47,7 @@ import importlib.util as _wb_import
 _wb_spec=_wb_import.spec_from_file_location("workbench_route_loader",Path(__file__).resolve().parents[1]/"loader.py")
 _wb=_wb_import.module_from_spec(_wb_spec)
 _wb_spec.loader.exec_module(_wb)
+_wb.module("handoff").install(_wb)
 _runtime=_wb.module("runtime")
 _runtime.install_review(_wb.module("reviews"),_wb.module("forges"))
 

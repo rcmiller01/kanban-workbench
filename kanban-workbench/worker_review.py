@@ -3,7 +3,7 @@ import json
 
 SCHEMA = {
     "name":"kanban_workbench_review",
-    "description":"Use create_plan on a routing card when a task needs independent plan review. Use the returned plan_card as a parent of each implementation. For a plan, submit_plan hands a numbered revision to its reviewer and approve_plan completes it. Use kanban_request_changes to challenge it. For a repository patch, handoff before kanban_request_review and pass before kanban_complete.",
+    "description":"Use create_plan on a routing card when a task needs independent plan review. Use the returned plan_card as a parent of each implementation. For a plan, submit_plan hands a numbered revision to its reviewer and approve_plan completes it. Use kanban_request_changes to challenge it. For a bound repository, kanban_request_review records the handoff. Use handoff to select a target or PR explicitly. A reviewer must record a pass before kanban_complete.",
     "parameters":{"type":"object","required":["action"],"properties":{
         "action":{"type":"string","enum":["handoff","compare","pass","create_plan","submit_plan","approve_plan"]},
         "title":{"type":"string","description":"Plan card title for create_plan."},
