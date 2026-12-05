@@ -1,6 +1,6 @@
 # Kanban Workbench
 
-This is a standalone source fork of the MIT-licensed Hermes Kanban dashboard, with its own plugin ID. The archive contains the Python plugin, a web dashboard, a Desktop page, and a disposable-board verification script. The original dashboard and the underlying Hermes dispatcher remain separate entry points.
+This is a standalone source fork of the MIT-licensed Hermes Kanban dashboard from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (Copyright (c) 2025 Nous Research), with its own plugin ID. The [repository README](https://github.com/rcmiller01/kanban-workbench#whats-different-from-upstream) lists everything this fork changes compared with upstream, and the upstream plugin and docs it was compared against are pinned there. The archive contains the Python plugin, a web dashboard, a Desktop page, and a disposable-board verification script. The original dashboard and the underlying Hermes dispatcher remain separate entry points.
 
 ## Plan review before implementation
 
@@ -30,7 +30,7 @@ The repository inventory belongs to the Hermes user. Its location is `plugin-dat
     "checkout": "/srv/git/my-project",
     "base_branch": "main",
     "required_checks": ["unit-tests", "lint"],
-    "token_env": "HOMELAB_FORGEJO_READ_TOKEN"
+    "token_env": "FORGEJO_READ_TOKEN"
   }
 }
 ```
@@ -120,7 +120,7 @@ Configure the optional `plugin-data/kanban-workbench/call-policy.json` under the
   "boards": {
     "/path/to/board.db": {"tokens": 5000000, "max_output": 8192, "review_reserve": 30000, "reviewers": ["reviewer"]}
   },
-  "endpoints": {"http://basalt:8080/v1": {"slots": 2, "wait_seconds": 120}}
+  "endpoints": {"http://llm.example.test:8080/v1": {"slots": 2, "wait_seconds": 120}}
 }
 ```
 
