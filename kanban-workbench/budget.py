@@ -15,7 +15,7 @@ import subprocess
 import time
 
 from hermes_constants import get_default_hermes_root
-import yaml
+import hermes_yaml as yaml
 
 HERE = Path(__file__).resolve().parent
 FRONTIER = {"orchestrator","planner","reviewer"}
