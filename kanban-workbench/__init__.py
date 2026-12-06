@@ -87,6 +87,7 @@ def gate_worker(tool_name, args, **kwargs):
         return {"action":"block", "message":"Workbench could not verify repository evidence. Retry after the board or repository is available."}
 
 def register(ctx):
+    loader.module("handoff").install(loader)
     loader.module("calls").install()
     integration = loader.module("runtime")
     loader.module("attention").install_diagnostics()

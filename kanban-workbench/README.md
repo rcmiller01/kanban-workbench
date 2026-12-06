@@ -45,7 +45,9 @@ Workbench checks review at native completion. It validates repository evidence b
 
 ### Worker and CLI paths
 
-An implementer calls `kanban_workbench_review` with action `handoff`, the inventory target, reviewer profile and Forgejo PR number where applicable. The implementer then uses normal `kanban_request_review`. The assigned reviewer claims the review lane, inspects the revision, calls `kanban_workbench_review` with action `pass`, full commit and verification output, then calls normal `kanban_complete`. The tool obtains the profile and run from Hermes and checks ownership again when it records the event. Stale and delegated workers cannot submit a passing review through it. Dashboard reviews remain trusted operator actions.
+For a card bound to a repository, the implementer's normal `kanban_request_review` records the candidate commit, runs the registered public checks, and sends the card to the named reviewer. Prose criteria on a repository with no required automated checks go to independent review on that commit. Use the explicit `kanban_workbench_review` handoff to select a target or an unbound PR number. The reviewer inspects the revision, records a `pass` with the full commit and verification output, then calls `kanban_complete`. Dashboard reviews remain trusted operator actions.
+
+On boards carrying the legacy local acceptance gate, the fork checks its saved contract before an implementation claim. A missing or invalid executable contract blocks the card and queues an orchestrator notice explaining what needs attention. The orchestrator can provide the required checks or arrange a separate independent review for an existing draft. A strict delivery worker missing its required worktree and branch also receives this pre-dispatch check.
 
 The **Require review on all cards of this board** control extends this rule to existing unfinished cards and future cards created through any normal client, including `local-only` worker cards. It is intended for repository-delivery boards where every card can supply revision evidence. The default scope is cards with a Workbench repository binding or handoff. For an existing 0.1 board, `cli.py --board NAME upgrade-reviews` installs the database guard immediately. Enabled gateway maintenance also upgrades boards it visits.
 
@@ -135,6 +137,10 @@ The web board uses a snapshot cursor for changed cards and graph neighbors, alon
 The Ready column measures time since the card most recently entered Ready. A reviewer's request for changes starts a fresh wait. Existing cards use their Hermes event history. New transitions are recorded in the board database, including transitions made by CLI and worker processes.
 
 An actionable block queues a Ready notice card for the configured orchestrator. An assigned, unclaimed card queues one when its Ready wait reaches the configured timeout. The source card's history records the recipient, notice ID and lane entry. A new entry into the same lane can produce a new notice. A notice never creates another notice. A block reason beginning with “Superseded by …” (also supported as a separate sentence), or block event metadata identifying a replacement, suppresses escalation of that episode.
+
+When consecutive failures trip the circuit breaker, the orchestrator owns one recovery notice for that incident. Verify the correction and call `kanban_workbench_review` with action `retry_source` and the evidence in `proof`. The action resumes the original card in its previous lane. One recovery retry is available per implementation or review phase. If the breaker trips again in the same phase, the next notice goes directly to Needs input. A recovery worker that crashes twice also goes to Needs input. The board records that escalation on the source. A notice can close when its source has left the incident, including through formal supersession. Existing boards reconcile previously closed notices whose sources are still blocked.
+
+Dispatcher admission checks that the worker resolves the database that owns the claim. An unresolved mismatch stops the tick before it spends a card attempt.
 
 Set **Ready timeout (seconds)** under **Orchestration settings**, or edit the Hermes profile's `config.yaml`. The default timeout is 1,800 seconds and the default recipient is the `orchestrator` profile.
 

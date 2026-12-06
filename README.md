@@ -149,7 +149,7 @@ Run the following commands from this checkout in a Hermes development environmen
 python -B test_fork.py
 python -B test_audit.py
 python -B test_attention.py
-python -B -m pytest -p no:cacheprovider -q test_dev_respawn.py
+python -B -m pytest -p no:cacheprovider -q test_dev_respawn.py test_handoff.py test_recovery.py
 node --check kanban-workbench/desktop/plugin.js
 node --check kanban-workbench/dashboard/dist/index.js
 ```
