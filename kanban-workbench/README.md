@@ -138,6 +138,10 @@ The Ready column measures time since the card most recently entered Ready. A rev
 
 An actionable block queues a Ready notice card for the configured orchestrator. An assigned, unclaimed card queues one when its Ready wait reaches the configured timeout. The source card's history records the recipient, notice ID and lane entry. A new entry into the same lane can produce a new notice. A notice never creates another notice. A block reason beginning with “Superseded by …” (also supported as a separate sentence), or block event metadata identifying a replacement, suppresses escalation of that episode.
 
+When consecutive failures trip the circuit breaker, the orchestrator owns one recovery notice for that incident. Verify the correction and call `kanban_workbench_review` with action `retry_source` and the evidence in `proof`. The action resumes the original card in its previous lane. One recovery retry is available per implementation or review phase. If the breaker trips again in the same phase, the next notice goes directly to Needs input. A recovery worker that crashes twice also goes to Needs input. The board records that escalation on the source. A notice can close when its source has left the incident, including through formal supersession. Existing boards reconcile previously closed notices whose sources are still blocked.
+
+Dispatcher admission checks that the worker resolves the database that owns the claim. An unresolved mismatch stops the tick before it spends a card attempt.
+
 Set **Ready timeout (seconds)** under **Orchestration settings**, or edit the Hermes profile's `config.yaml`. The default timeout is 1,800 seconds and the default recipient is the `orchestrator` profile.
 
 ```yaml

@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from contextvars import ContextVar
 from functools import wraps
+from pathlib import Path
 from threading import RLock
 import time
 import re
@@ -145,6 +146,28 @@ def install_dispatch():
         classify = dispatch._classify_dead_worker
         reclaim = dispatch._reclaim_dead_workers
         release_stale = kb.release_stale_claims
+        tick = dispatch.dispatch_once
+
+        @wraps(tick)
+        def dispatch_bound(conn, **kwargs):
+            # The native launcher computes the child's DB from the board slug
+            # again. Resolve it against the same physical DB used to claim.
+            board = kwargs.get("board")
+            database = kbc._main_db_file(conn)
+            if not database:
+                if kwargs.get("dry_run"):
+                    return tick(conn, **kwargs)
+                raise ValueError("Dispatch requires a file-backed Kanban board for worker admission.")
+            actual = Path(database).resolve()
+            if kb.kanban_db_path(board=board).resolve() == actual:
+                return tick(conn, **kwargs)
+            with kb.pin_first_board_resolution():
+                resolved = kb.kanban_db_path(board=board).resolve()
+                if resolved != actual:
+                    raise ValueError(f"Dispatch stopped before claiming: worker board {resolved} differs from open board {actual}.")
+                return tick(conn, **kwargs)
+
+        dispatch.dispatch_once = dispatch_bound
 
         class Interrupted(dispatch._DeadWorker):
             @property

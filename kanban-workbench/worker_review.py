@@ -3,9 +3,9 @@ import json
 
 SCHEMA = {
     "name":"kanban_workbench_review",
-    "description":"Use create_plan on a routing card when a task needs independent plan review. Use the returned plan_card as a parent of each implementation. For a plan, submit_plan hands a numbered revision to its reviewer and approve_plan completes it. Use kanban_request_changes to challenge it. For a bound repository, kanban_request_review records the handoff. Use handoff to select a target or PR explicitly. A reviewer must record a pass before kanban_complete.",
+    "description":"Use create_plan on a routing card when a task needs independent plan review. Use the returned plan_card as a parent of each implementation. For a plan, submit_plan hands a numbered revision to its reviewer and approve_plan completes it. Use kanban_request_changes to challenge it. For a bound repository, kanban_request_review records the handoff. Use handoff to select a target or PR explicitly. A reviewer must record a pass before kanban_complete. On a breaker notice, use retry_source after verifying the correction.",
     "parameters":{"type":"object","required":["action"],"properties":{
-        "action":{"type":"string","enum":["handoff","compare","pass","create_plan","submit_plan","approve_plan"]},
+        "action":{"type":"string","enum":["handoff","compare","pass","create_plan","submit_plan","approve_plan","retry_source"]},
         "title":{"type":"string","description":"Plan card title for create_plan."},
         "scope":{"type":"string","description":"Public requirements for create_plan."},
         "planner":{"type":"string","description":"Plan author profile for create_plan. Defaults to planner."},
@@ -15,7 +15,7 @@ SCHEMA = {
         "number":{"type":"integer","minimum":1,"description":"Forgejo PR number."},
         "reviewer":{"type":"string","description":"Receiving Hermes reviewer profile, for handoff."},
         "head":{"type":"string","description":"Full commit actually reviewed, for pass."},
-        "proof":{"type":"string","description":"Evidence supporting plan approval or patch verification.","maxLength":16000},
+        "proof":{"type":"string","description":"Evidence supporting plan approval, patch verification, or the correction verified before a recovery retry.","maxLength":16000},
     }},
 }
 
@@ -46,7 +46,9 @@ def register(ctx, loader):
                         raise ValueError("The worker assignment changed.")
                     return run
 
-                if action=="create_plan":
+                if action=="retry_source":
+                    result=loader.module("attention").retry_source(conn,task,run,args.get("proof"))
+                elif action=="create_plan":
                     if lane!="ready":
                         raise ValueError("Create a plan from the routing lane.")
                     result=loader.module("plans").create_from_routing_card(conn,task,args,check_owner)
